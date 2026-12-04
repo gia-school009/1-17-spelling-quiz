@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consonant Spelling Quiz · Units 1–17</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e9f0f3; --card:#ffffff; --ink:#13262e; --muted:#5b6f78; --line:#cdd9de;
+  --primary:#1b6a75; --primary-ink:#ffffff; --sound:#f2c94c; --sound-ink:#13262e;
+  --good:#1f7a4d; --good-bg:#dff3e7; --bad:#b0392b; --bad-bg:#f9e0dc;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1a1f; --card:#16262d; --ink:#e6eef1; --muted:#97aab3; --line:#2b414a;
+    --primary:#59b5c0; --primary-ink:#0e1a1f; --sound:#f2c94c; --sound-ink:#13262e;
+    --good:#6fd39b; --good-bg:#16382a; --bad:#ff9a8b; --bad-bg:#40201b;
+    color-scheme: dark;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5;min-height:100vh}
+main{max-width:720px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.6rem;margin:8px 0 4px;line-height:1.2}
+p{margin:0 0 12px}
+.muted{color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+label{display:block;font-weight:700;margin:14px 0 6px}
+input[type=text]{width:100%;font:inherit;padding:12px 14px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+input[type=text]:focus{outline:3px solid var(--primary);outline-offset:1px;border-color:var(--primary)}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+.btn{background:var(--primary);color:var(--primary-ink);border:0;border-radius:10px;padding:13px 22px;font-weight:700;font-size:1.02rem}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--primary);border:2px solid var(--primary)}
+.err{color:var(--bad);font-weight:700;min-height:1.4em;margin-top:10px}
+
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 14px}
+.bar>i{display:block;height:100%;background:var(--primary);width:0;transition:width .25s}
+.meta{display:flex;justify-content:space-between;font-size:.92rem;color:var(--muted)}
+
+.qhead{display:flex;gap:16px;align-items:center;margin-bottom:14px}
+.ipa{flex:none;min-width:96px;height:96px;padding:0 14px;display:flex;align-items:center;justify-content:center;
+  background:var(--sound);color:var(--sound-ink);border-radius:18px;font-size:2.6rem;font-weight:700;letter-spacing:.02em;
+  font-family:"Charis SIL","Gentium Plus","Doulos SIL","DejaVu Sans","Segoe UI",system-ui,serif}
+.unit{font-size:.92rem;color:var(--muted)}
+.prompt{font-size:1.2rem;font-weight:700;margin:2px 0 0}
+
+.opts{display:grid;gap:10px;margin-top:6px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:14px 16px;background:var(--card);color:var(--ink);
+  border:2px solid var(--line);border-radius:12px;font-size:1.2rem;font-weight:700}
+.opt .k{flex:none;width:30px;height:30px;border-radius:8px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:.9rem;color:var(--muted)}
+.opt:hover:not(:disabled){border-color:var(--primary)}
+.opt.right{background:var(--good-bg);border-color:var(--good)}
+.opt.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.opt:disabled{cursor:default}
+.fb{margin-top:14px;padding:14px 16px;border-radius:12px;background:var(--bg);border-left:6px solid var(--line)}
+.fb.ok{border-left-color:var(--good)} .fb.no{border-left-color:var(--bad)}
+.fb b{display:block;margin-bottom:2px}
+.nav{display:flex;justify-content:flex-end;margin-top:16px}
+
+.score{font-size:3.4rem;font-weight:700;line-height:1;margin:6px 0}
+.split{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.split div{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.split strong{display:block;font-size:1.5rem}
+.status{padding:12px 14px;border-radius:10px;margin:12px 0;font-weight:700}
+.status.ok{background:var(--good-bg);color:var(--good)} .status.no{background:var(--bad-bg);color:var(--bad)} .status.wait{background:var(--bg);color:var(--muted)}
+.rev{border-top:1px solid var(--line);padding:12px 0}
+.rev:first-child{border-top:0}
+.rev .w{color:var(--bad)} .rev .r{color:var(--good)}
+.hidden{display:none}
+@media (max-width:480px){.ipa{min-width:80px;height:80px;font-size:2.1rem}.score{font-size:2.8rem}}
+@media (prefers-reduced-motion:reduce){.bar>i{transition:none}}
+</style>
+</head>
+<body>
+<main>
+
+<section id="start" class="card">
+  <h1>Consonant spelling quiz</h1>
+  <p class="muted">Work on your Accent · Units 1–17 (consonant sounds). 45 questions on how each sound is spelled. You see the answer after each question.</p>
+  <label for="name">Your name</label>
+  <input id="name" type="text" maxlength="100" autocomplete="name">
+  <label for="cls">Class or group (optional)</label>
+  <input id="cls" type="text" maxlength="50">
+  <div id="startErr" class="err" role="alert"></div>
+  <button id="go" class="btn">Start quiz</button>
+</section>
+
+<section id="quiz" class="hidden">
+  <div class="meta"><span id="qnum"></span><span id="liveScore"></span></div>
+  <div class="bar"><i id="barFill"></i></div>
+  <div class="card">
+    <div class="qhead">
+      <div class="ipa" id="ipa" aria-hidden="true"></div>
+      <div>
+        <div class="unit" id="unit"></div>
+        <p class="prompt" id="prompt"></p>
+      </div>
+    </div>
+    <div class="opts" id="opts"></div>
+    <div id="fb" class="fb hidden" aria-live="polite"></div>
+    <div class="nav"><button id="next" class="btn hidden"></button></div>
+  </div>
+</section>
+
+<section id="result" class="card hidden">
+  <h1 id="rName"></h1>
+  <div class="score" id="rScore"></div>
+  <div class="muted" id="rPct"></div>
+  <div class="split">
+    <div><span class="muted">Units 1–6</span><strong id="rG1"></strong></div>
+    <div><span class="muted">Units 7–11</span><strong id="rG2"></strong></div>
+    <div><span class="muted">Units 12–17</span><strong id="rG3"></strong></div>
+  </div>
+  <div id="saveStatus" class="status wait">Saving your score…</div>
+  <button id="retry" class="btn ghost hidden">Try saving again</button>
+  <h2 style="font-size:1.2rem;margin:22px 0 4px">Questions to review</h2>
+  <div id="review"></div>
+  <div style="margin-top:18px"><button id="again" class="btn ghost">Start again</button></div>
+</section>
+
+</main>
+
+<script>
+/* ---------- Supabase ---------- */
+const SUPABASE_URL = "https://eeismheyzfjfrrqqtcdx.supabase.co";
+const SUPABASE_KEY = "sb_publishable_RHvTvoznplQiRZYIkC_reg_GSFU00bw";
+const TABLE = "accent_quiz_results";
+const QUIZ_NAME = "accent-spelling-units-1-17";
+
+/* ---------- Questions (u = unit number) ---------- */
+const QUESTIONS = [
+ {u:1, s:"/p/ /b/", n:"PET & BET", q:"Which word has the /p/ sound spelled pp?", o:["apple", "open", "cup", "pen"], a:0,
+  e:"pp is a common spelling of /p/: apple, appear. In open, cup and pen it is a single p."},
+ {u:1, s:"/p/ /b/", n:"PET & BET", q:"Which word has the /b/ sound spelled bb?", o:["able", "stubble", "cab", "be"], a:1,
+  e:"bb is a spelling of /b/ as in stubble. Able, cab and be have a single b."},
+ {u:2, s:"/t/ /d/", n:"TO & DO", q:"Which word has the /t/ sound spelled tt?", o:["atom", "top", "butter", "sat"], a:2,
+  e:"tt spells /t/ in butter. Atom, top and sat have a single t."},
+ {u:2, s:"/t/ /d/", n:"TO & DO", q:"Which word has the /d/ sound spelled dd?", o:["meadow", "ladder", "brand", "do"], a:1,
+  e:"dd spells /d/ in ladder. Meadow, brand and do have a single d."},
+ {u:2, s:"/t/ /d/", n:"TO & DO", q:"In which word is the t silent?", o:["cattle", "title", "castle", "total"], a:2,
+  e:"st in the middle of a word can have a silent t: fasten, listen, whistle, castle."},
+ {u:3, s:"/k/ /g/", n:"COT & GOT", q:"Which word has the /k/ sound spelled ck?", o:["bag", "back", "bank", "bake"], a:1,
+  e:"ck spells /k/ at the end of a word: back. Bake has k, bank has nk, and bag ends in /g/."},
+ {u:3, s:"/k/ /g/", n:"COT & GOT", q:"In which word is /g/ spelled gh?", o:["through", "enough", "ghost", "night"], a:2,
+  e:"gh spells /g/ in ghost. In through and night it is silent, and in enough it is /f/."},
+ {u:3, s:"/k/ /g/", n:"COT & GOT", q:"Which word has /g/ spelled gu?", o:["gem", "giant", "guess", "gym"], a:2,
+  e:"gu can be /g/: guess. Gem, giant and gym start with /dʒ/."},
+ {u:4, s:"/m/", n:"ME", q:"Which word has the /m/ sound spelled mm?", o:["human", "hammer", "humble", "hymn"], a:1,
+  e:"mm spells one /m/ sound in hammer. The others have a single m."},
+ {u:4, s:"/m/", n:"ME", q:"In which word is the n silent?", o:["hand", "hint", "hymn", "hunt"], a:2,
+  e:"hymn ends with /m/ and the n is silent. Other mn words: column, autumn, condemn."},
+ {u:5, s:"/n/", n:"NO", q:"Which word has the /n/ sound spelled gn?", o:["sing", "sink", "sign", "sang"], a:2,
+  e:"gn can spell /n/ with a silent g: gnaw, sign. Sing, sink and sang have /ŋ/."},
+ {u:5, s:"/n/", n:"NO", q:"Which word has the /n/ sound spelled nn?", o:["window", "winner", "wing", "wind"], a:1,
+  e:"nn spells one /n/ sound in winner and annoy."},
+ {u:5, s:"/n/", n:"NO", q:"Which word has the /n/ sound spelled kn?", o:["kite", "knife", "king", "key"], a:1,
+  e:"kn at the start of a word is just /n/ with a silent k: know, knee, knife."},
+ {u:6, s:"/ŋ/", n:"SING", q:"In which word is there a /g/ sound after the /\u014b/?", o:["singer", "walking", "song", "finger"], a:3,
+  e:"ng in the middle of a word with no suffix is /ŋg/: finger, hunger, language. With a suffix like -er or -ing it is just /ŋ/."},
+ {u:6, s:"/ŋ/", n:"SING", q:"Which word has a /g/ sound after the /ŋ/ because it is a superlative?", o:["longest", "longing", "long", "singing"], a:0,
+  e:"ng in comparative and superlative words is /ŋg/: stronger, longest."},
+ {u:6, s:"/ŋ/", n:"SING", q:"Which word has /\u014bk/ spelled nc?", o:["ounce", "once", "uncle", "bunch"], a:2,
+  e:"nk and nc are pronounced /ŋk/: think, banker, uncle."},
+ {u:7, s:"/s/ /z/", n:"SOON & ZOOM", q:"Which word has /s/ spelled sc?", o:["school", "scene", "scare", "scatter"], a:1,
+  e:"sc can spell /s/: scene, descend. In school, scare and scatter it is /sk/."},
+ {u:7, s:"/s/ /z/", n:"SOON & ZOOM", q:"In which word is x pronounced /gz/?", o:["sixty", "exercise", "example", "six"], a:2,
+  e:"x is /gz/ in example and examine. In exercise, sixty and six it is /ks/."},
+ {u:7, s:"/s/ /z/", n:"SOON & ZOOM", q:"Which word has /z/ spelled zz?", o:["lazy", "size", "fizzy", "rose"], a:2,
+  e:"zz can spell /z/: fizzy. Lazy and size have z, and rose has s."},
+ {u:8, s:"/f/ /v/", n:"FAST & VAST", q:"Which word has /f/ spelled ph?", o:["grab", "graph", "grow", "great"], a:1,
+  e:"ph spells /f/ in photo, telephone and graph."},
+ {u:8, s:"/f/ /v/", n:"FAST & VAST", q:"In which word is the letter f pronounced /v/?", o:["off", "if", "of", "offer"], a:2,
+  e:"The only exception is of, which is pronounced with /v/."},
+ {u:9, s:"/tʃ/ /dʒ/", n:"CHOKE & JOKE", q:"Which word has /d\u0292/ spelled dge?", o:["egg", "edge", "eager", "enough"], a:1,
+  e:"dge spells /dʒ/ at the end of a word: edge, judge."},
+ {u:9, s:"/tʃ/ /dʒ/", n:"CHOKE & JOKE", q:"Which word has /t\u0283/ spelled tch?", o:["cake", "chat", "catch", "cache"], a:2,
+  e:"tch spells /tʃ/: catch, batch. Cache has /ʃ/."},
+ {u:9, s:"/tʃ/ /dʒ/", n:"CHOKE & JOKE", q:"In which word is the letter t pronounced /t\u0283/?", o:["nation", "nature", "natal", "native"], a:1,
+  e:"t can spell /tʃ/ in words like nature and lecture."},
+ {u:10, s:"/θ/ /ð/", n:"THIN & THIS", q:"In which word is th pronounced /\u00f0/?", o:["wealth", "weather", "width", "earth"], a:1,
+  e:"th in the -ther and -the words is voiced: weather, brother, breathe. After a consonant (wealth, width) or at the end of earth it is /θ/."},
+ {u:10, s:"/θ/ /ð/", n:"THIN & THIS", q:"In which word is th pronounced /t/?", o:["Thailand", "Thursday", "thing", "those"], a:0,
+  e:"th is /t/ in some names and places: Thomas, Thames, Thailand."},
+ {u:10, s:"/θ/ /ð/", n:"THIN & THIS", q:"Which word has the voiceless /\u03b8/?", o:["mother", "brother", "month", "other"], a:2,
+  e:"th after a consonant is voiceless /θ/: month, seventh, width. Mother, brother and other have /ð/."},
+ {u:11, s:"/ʃ/ /ʒ/", n:"SHINE & TREASURE", q:"Which word has /\u0283/ spelled ti?", o:["tiny", "tin", "stick", "information"], a:3,
+  e:"ti can spell /ʃ/ in words like information. In tiny, tin and stick it is /t/."},
+ {u:11, s:"/ʃ/ /ʒ/", n:"SHINE & TREASURE", q:"Which word has /\u0283/ spelled ss?", o:["miss", "issue", "mess", "message"], a:1,
+  e:"ss can spell /ʃ/ in issue. In miss, mess and message it is /s/."},
+ {u:11, s:"/ʃ/ /ʒ/", n:"SHINE & TREASURE", q:"Which word has the voiced /\u0292/ sound spelled s?", o:["lesson", "listen", "leisure", "loser"], a:2,
+  e:"s can spell /ʒ/: measure, leisure. Lesson and listen have /s/, and loser has /z/."},
+ {u:12, s:"/l/", n:"LOVE", q:"Which word has /l/ spelled ll before a vowel sound?", o:["bell", "caller", "fall", "call"], a:1,
+  e:"ll before a vowel sound is a light /l/: caller, tallest. Bell, fall and call end in ll, which is dark /ɫ/."},
+ {u:12, s:"/l/", n:"LOVE", q:"In which word is the l a light /l/?", o:["milk", "film", "lemon", "help"], a:2,
+  e:"l before a vowel sound is a light /l/: look, lemon. In milk, film and help it is followed by a consonant, so it is dark."},
+ {u:13, s:"/ɫ/", n:"HILL", q:"Which word ends in a dark /\u026b/ spelled ll?", o:["lily", "will", "yellow", "hello"], a:1,
+  e:"ll at the end of a word is a dark /ɫ/: will, all. In lily, yellow and hello, l is before a vowel sound."},
+ {u:13, s:"/ɫ/", n:"HILL", q:"Which word has a silent l?", o:["hall", "help", "hill", "half"], a:3,
+  e:"Some common words have a silent l: walk, calm, half."},
+ {u:13, s:"/ɫ/", n:"HILL", q:"In which phrase is the l a light /l/ (not dark)?", o:["call me", "call off", "fall down", "tall boy"], a:1,
+  e:"If the next word starts with a vowel sound, we use the light /l/: call off, fall over."},
+ {u:14, s:"/h/", n:"HELLO", q:"Which word has /h/ spelled wh?", o:["what", "who", "when", "white"], a:1,
+  e:"wh is /h/ in who. In what, when and white it is /w/."},
+ {u:14, s:"/h/", n:"HELLO", q:"In which word is the h silent?", o:["hope", "hurry", "hotel", "hour"], a:3,
+  e:"h is silent in honest and hour."},
+ {u:15, s:"/j/", n:"YES", q:"Which word has /j/ spelled y before a vowel?", o:["happy", "cry", "yellow", "myth"], a:2,
+  e:"y before a vowel is /j/: yes, yellow. At the end of a word, y is a vowel: cry, happy."},
+ {u:15, s:"/j/", n:"YES", q:"Which word has a /j/ sound that is not written in the spelling?", o:["rude", "music", "blue", "true"], a:1,
+  e:"/j/ is often added between a consonant and /uː/: music, beauty, few. It is not used after /r/ or /l/: rude, true, blue."},
+ {u:15, s:"/j/", n:"YES", q:"In which word is /j/ NOT added before the /u\u02d0/ sound?", o:["cute", "huge", "music", "rude"], a:3,
+  e:"After /r/ we do not use /j/: rude, true."},
+ {u:16, s:"/w/", n:"WEEK", q:"Which word has /w/ spelled wh?", o:["hole", "when", "home", "hat"], a:1,
+  e:"wh can spell /w/: when, which, white."},
+ {u:16, s:"/w/", n:"WEEK", q:"In which word is the w silent?", o:["swim", "away", "answer", "want"], a:2,
+  e:"w is silent in answer, two and write."},
+ {u:17, s:"/r/", n:"ROCK", q:"Which word has /r/ spelled rr?", o:["carrot", "car", "care", "carpet"], a:0,
+  e:"rr spells one /r/ sound in carrot and purring."},
+ {u:17, s:"/r/", n:"ROCK", q:"Which word has /r/ spelled rh?", o:["rub", "rough", "rhythm", "right"], a:2,
+  e:"rh spells /r/ in rhythm. It is a rare spelling."},
+ {u:17, s:"/r/", n:"ROCK", q:"Which word has /r/ spelled wr?", o:["wine", "wrong", "wall", "long"], a:1,
+  e:"wr at the start of a word is just /r/ with a silent w: write, wrong."}
+];
+
+/* ---------- State ---------- */
+const $ = id => document.getElementById(id);
+let order = [], idx = 0, score = 0, answers = [], startedAt = 0, student = {}, payload = null;
+
+function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; }
+function show(id){ ["start","quiz","result"].forEach(s => $(s).classList.toggle("hidden", s!==id)); window.scrollTo(0,0); }
+
+function begin(){
+  const name = $("name").value.trim();
+  if(!name){ $("startErr").textContent = "Enter your name to start."; $("name").focus(); return; }
+  $("startErr").textContent = "";
+  student = { name, cls: $("cls").value.trim() || null };
+  // keep questions in unit order, shuffle the answer choices for each student
+  order = QUESTIONS.map(q => {
+    const opts = q.o.map((t,i)=>({t, ok:i===q.a}));
+    return { ...q, opts: shuffle(opts) };
+  });
+  idx = 0; score = 0; answers = []; startedAt = Date.now();
+  show("quiz"); render();
+}
+
+function render(){
+  const q = order[idx];
+  $("qnum").textContent = "Question " + (idx+1) + " of " + order.length;
+  $("liveScore").textContent = "Score " + score;
+  $("barFill").style.width = (idx/order.length*100) + "%";
+  $("ipa").textContent = q.s;
+  $("unit").textContent = "Unit " + q.u + " · " + q.n;
+  $("prompt").textContent = q.q;
+  $("fb").className = "fb hidden"; $("next").classList.add("hidden");
+  const box = $("opts"); box.innerHTML = "";
+  q.opts.forEach((o,i)=>{
+    const b = document.createElement("button");
+    b.className = "opt";
+    b.innerHTML = '<span class="k">' + "ABCD"[i] + '</span><span></span>';
+    b.lastChild.textContent = o.t;
+    b.onclick = () => choose(i);
+    box.appendChild(b);
+  });
+}
+
+function choose(i){
+  const q = order[idx];
+  const correct = q.opts[i].ok;
+  if(correct) score++;
+  answers.push({ q: QUESTIONS.indexOf(QUESTIONS.find(x=>x.q===q.q && x.u===q.u)) + 1, unit: q.u, chosen: q.opts[i].t, correct: q.o[q.a], ok: correct });
+  [...$("opts").children].forEach((b,k)=>{
+    b.disabled = true;
+    if(q.opts[k].ok) b.classList.add("right");
+    else if(k===i) b.classList.add("wrong");
+  });
+  const fb = $("fb");
+  fb.className = "fb " + (correct ? "ok" : "no");
+  fb.innerHTML = "<b></b><span></span>";
+  fb.firstChild.textContent = correct ? "Correct" : "The answer is " + q.o[q.a];
+  fb.lastChild.textContent = q.e;
+  $("liveScore").textContent = "Score " + score;
+  $("barFill").style.width = ((idx+1)/order.length*100) + "%";
+  const n = $("next");
+  n.textContent = idx === order.length-1 ? "See my score" : "Next question";
+  n.classList.remove("hidden"); n.focus();
+}
+
+function next(){
+  if(idx < order.length-1){ idx++; render(); } else finish();
+}
+
+/* ---------- Results + save ---------- */
+function finish(){
+  const grp = (lo,hi) => answers.filter(a=>a.unit>=lo && a.unit<=hi);
+  const cons = score, vow = 0;
+  const total = order.length;
+  payload = {
+    quiz_name: QUIZ_NAME,
+    student_name: student.name,
+    student_class: student.cls,
+    score, total,
+    consonant_score: cons,
+    vowel_score: vow,
+    time_spent_seconds: Math.round((Date.now()-startedAt)/1000),
+    answers
+  };
+  $("rName").textContent = student.name;
+  $("rScore").textContent = score + " / " + total;
+  $("rPct").textContent = Math.round(score/total*100) + "%";
+  [["rG1",1,6],["rG2",7,11],["rG3",12,17]].forEach(([id,lo,hi])=>{
+    const g = grp(lo,hi); $(id).textContent = g.filter(a=>a.ok).length + " / " + g.length;
+  });
+
+  const rev = $("review"); rev.innerHTML = "";
+  const wrong = answers.map((a,i)=>({a,q:order[i]})).filter(x=>!x.a.ok);
+  if(!wrong.length){ rev.textContent = "No mistakes. Every spelling was correct."; }
+  wrong.forEach(({a,q})=>{
+    const d = document.createElement("div"); d.className = "rev";
+    d.innerHTML = '<div class="muted"></div><div></div><div></div>';
+    d.children[0].textContent = "Unit " + q.u + " · " + q.s;
+    d.children[1].textContent = q.q;
+    d.children[2].innerHTML = '<span class="w"></span> → <span class="r"></span>';
+    d.children[2].children[0].textContent = a.chosen;
+    d.children[2].children[1].textContent = a.correct;
+    rev.appendChild(d);
+  });
+  show("result");
+  save();
+}
+
+async function save(){
+  const st = $("saveStatus"), rt = $("retry");
+  st.className = "status wait"; st.textContent = "Saving your score…"; rt.classList.add("hidden");
+  try{
+    const res = await fetch(SUPABASE_URL + "/rest/v1/" + TABLE, {
+      method: "POST",
+      headers: { "apikey": SUPABASE_KEY, "Content-Type": "application/json", "Prefer": "return=minimal" },
+      body: JSON.stringify(payload)
+    });
+    if(!res.ok) throw new Error("HTTP " + res.status);
+    st.className = "status ok"; st.textContent = "Your score was saved. You can close this page.";
+  }catch(e){
+    st.className = "status no";
+    st.textContent = "Your score was not saved (" + e.message + "). Check your internet connection and try again. Do not close this page.";
+    rt.classList.remove("hidden");
+  }
+}
+
+$("go").onclick = begin;
+$("name").addEventListener("keydown", e => { if(e.key==="Enter") begin(); });
+$("next").onclick = next;
+$("retry").onclick = save;
+$("again").onclick = () => { $("name").value = student.name || ""; show("start"); };
+</script>
+</body>
+</html>
